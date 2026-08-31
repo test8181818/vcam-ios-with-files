@@ -110,7 +110,11 @@ static AVAssetReader *newVideoReader(NSURL *url, AVAssetReaderTrackOutput **outO
     AVAssetReaderTrackOutput *output = [[AVAssetReaderTrackOutput alloc] initWithTrack:tracks[0]
                                                                             outputSettings:settings];
     output.alwaysCopiesSampleData = NO;
-    if (![reader canAddOutput:output] || ![reader addOutput:output] || ![reader startReading]) {
+    if (![reader canAddOutput:output]) {
+        return nil;
+    }
+    [reader addOutput:output];
+    if (![reader startReading]) {
         return nil;
     }
     *outOutput = output;
