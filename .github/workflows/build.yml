@@ -11,6 +11,8 @@ on:
       - 'Makefile'
       - '*.plist'
       - 'control*'
+      - 'tools/**'
+      - '.github/workflows/build.yml'
 
 jobs:
   package:
