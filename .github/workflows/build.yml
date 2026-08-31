@@ -1,0 +1,38 @@
+name: Build jailbreak packages
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.m'
+      - '**.mm'
+      - '**.xm'
+      - '**.h'
+      - 'Makefile'
+      - '*.plist'
+      - 'control*'
+
+jobs:
+  package:
+    runs-on: macos-14
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [rootless, roothide, rootful]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+      - name: Validate source
+        run: python3 tools/validate_project.py
+      - name: Build package
+        run: make package PROFILE=${{ matrix.profile }} FINALPACKAGE=1 _THEOS_DEB_PACKAGE_CONTROL_PATH=control.${{ matrix.profile }}
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: vcam-${{ matrix.profile }}
+          path: packages/*.deb
+          if-no-files-found: error
+

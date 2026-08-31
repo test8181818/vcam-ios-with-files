@@ -1,9 +1,9 @@
-Package: com.yourcompany.vcam
-Name: vcam
-Version: 0.0.1
+Package: com.seagull.vcam
+Name: Seagull VCam
+Version: 0.1.0
 Architecture: iphoneos-arm
-Description: An awesome MobileSubstrate tweak!
-Maintainer: Ethan Arbuckle
-Author: Ethan Arbuckle
+Description: Clean-room virtual camera tweak for compatible jailbroken iOS devices.
+Maintainer: Seagull
+Author: Seagull
 Section: Tweaks
-Depends: mobilesubstrate (>= 0.9.5000)
+Depends: mobilesubstrate

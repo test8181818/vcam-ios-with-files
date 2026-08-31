@@ -1,0 +1,10 @@
+Package: com.seagull.vcam
+Name: Seagull VCam
+Version: 0.1.0
+Architecture: iphoneos-arm64e
+Description: Clean-room virtual camera tweak for compatible jailbroken iOS devices.
+Maintainer: Seagull
+Author: Seagull
+Section: Tweaks
+Depends: mobilesubstrate
+
