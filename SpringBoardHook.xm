@@ -83,6 +83,7 @@ static UILabel *vcamStatusLabel;
         NSString *destination = [dir stringByAppendingPathComponent:url.lastPathComponent];
         NSFileManager *fm = [NSFileManager defaultManager];
         [fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+        [fm setAttributes:@{NSFilePosixPermissions: @0755} ofItemAtPath:dir error:nil];
         NSError *error = nil;
         [fm removeItemAtPath:destination error:nil];
         BOOL copied = [fm copyItemAtURL:url toURL:[NSURL fileURLWithPath:destination] error:&error];
