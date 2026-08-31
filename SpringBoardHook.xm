@@ -88,6 +88,9 @@ static UILabel *vcamStatusLabel;
         BOOL copied = [fm copyItemAtURL:url toURL:[NSURL fileURLWithPath:destination] error:&error];
         if (scoped) [url stopAccessingSecurityScopedResource];
         if (copied) {
+            // mediaserverd must be able to read the shared copy even though
+            // the picker handed the file to SpringBoard under a scoped URL.
+            [fm setAttributes:@{NSFilePosixPermissions: @0644} ofItemAtPath:destination error:nil];
             VCamSetReplacementPath(destination);
             [self refreshStatus];
         }
