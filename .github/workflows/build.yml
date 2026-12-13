@@ -16,7 +16,7 @@ on:
 
 jobs:
   package:
-    runs-on: macos-latest
+    runs-on: macos-14
     strategy:
       fail-fast: false
       matrix:
