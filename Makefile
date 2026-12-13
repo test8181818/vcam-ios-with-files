@@ -1,7 +1,7 @@
 ARCHS = arm64 arm64e
 TARGET := iphone:clang:16.5:14.0
 
-INSTALL_TARGET_PROCESSES = mediaserverd
+INSTALL_TARGET_PROCESSES = mediaserverd cameracaptured
 
 # Select with: make package PROFILE=rootful|rootless|roothide
 PROFILE ?= rootless
