@@ -131,7 +131,9 @@ static void startVideoDecoder(NSURL *url) {
             @autoreleasepool {
                 if (videoReader == nil || videoReader.status != AVAssetReaderStatusReading) {
                     videoOutput = nil;
-                    videoReader = newVideoReader(videoURL, &videoOutput);
+                    AVAssetReaderTrackOutput *tmpOutput = nil;
+videoReader = newVideoReader(videoURL, &tmpOutput);
+videoOutput = tmpOutput;
                     if (videoReader == nil) {
                         [NSThread sleepForTimeInterval:0.25];
                         continue;
