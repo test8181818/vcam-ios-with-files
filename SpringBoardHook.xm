@@ -99,26 +99,74 @@ static UILabel *vcamStatusLabel;
 }
 @end
 
+static void ensureVCamWindow(void) {
+    if (vcamPanelWindow != nil) return;
+    UIWindowScene *activeScene = nil;
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if ([scene isKindOfClass:[UIWindowScene class]] &&
+            scene.activationState == UISceneActivationStateForegroundActive) {
+            activeScene = (UIWindowScene *)scene;
+            break;
+        }
+    }
+    if (!activeScene) {
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if ([scene isKindOfClass:[UIWindowScene class]]) {
+                activeScene = (UIWindowScene *)scene;
+                break;
+            }
+        }
+    }
+    if (!activeScene) return;
+
+    vcamPanelWindow = [[UIWindow alloc] initWithWindowScene:activeScene];
+    vcamPanelWindow.frame = CGRectMake(24, 60, 252, 190);
+    vcamPanelWindow.windowLevel = UIWindowLevelStatusBar + 100;
+    vcamPanelWindow.rootViewController = [VCamPanelController new];
+    vcamPanelWindow.backgroundColor = UIColor.clearColor;
+    vcamPanelWindow.hidden = YES;
+}
+
+static void toggleVCamWindow(void) {
+    ensureVCamWindow();
+    if (vcamPanelWindow != nil) {
+        vcamPanelWindow.hidden = !vcamPanelWindow.hidden;
+        if (!vcamPanelWindow.hidden) {
+            [vcamPanelWindow makeKeyAndVisible];
+        }
+    }
+}
+
 %hook SpringBoard
 - (void)applicationDidFinishLaunching:(id)application {
     %orig;
-    dispatch_async(dispatch_get_main_queue(), ^{
-        if (vcamPanelWindow != nil) return;
-        vcamPanelWindow = [[UIWindow alloc] initWithFrame:CGRectMake(18, 54, 252, 190)];
-        vcamPanelWindow.windowLevel = UIWindowLevelAlert + 1;
-        vcamPanelWindow.rootViewController = [VCamPanelController new];
-        vcamPanelWindow.backgroundColor = UIColor.clearColor;
-        vcamPanelWindow.hidden = YES;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        ensureVCamWindow();
+        UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(vcam_handleThreeFingerTap:)];
+        tap.numberOfTouchesRequired = 3;
+        tap.cancelsTouchesInView = NO;
+        for (UIWindow *win in UIApplication.sharedApplication.windows) {
+            [win addGestureRecognizer:tap];
+            break;
+        }
     });
 }
 
-- (void)motionEnded:(UIEventSubtype)motion withEvent:(UIEvent *)event {
-    %orig;
-    if (motion == UIEventSubtypeMotionShake && vcamPanelWindow != nil) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            vcamPanelWindow.hidden = !vcamPanelWindow.hidden;
-        });
+%new
+- (void)vcam_handleThreeFingerTap:(UITapGestureRecognizer *)gesture {
+    if (gesture.state == UIGestureRecognizerStateRecognized) {
+        toggleVCamWindow();
     }
 }
 %end
 
+%hook UIWindow
+- (void)motionEnded:(UIEventSubtype)motion withEvent:(UIEvent *)event {
+    %orig;
+    if (motion == UIEventSubtypeMotionShake) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            toggleVCamWindow();
+        });
+    }
+}
+%end
