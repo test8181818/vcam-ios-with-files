@@ -4,34 +4,50 @@ NSString * const VCamReplacementPathKey = @"VCamReplacementPath";
 NSString * const VCamEnabledKey = @"VCamEnabled";
 CFStringRef const VCamPreferencesChangedNotification = CFSTR("com.vcam.preferences.changed");
 
+static NSString * const kVCamConfigDir = @"/var/tmp/VCam";
+static NSString * const kVCamConfigPlist = @"/var/tmp/VCam/config.plist";
+
+static NSMutableDictionary *VCamLoadDict(void) {
+    NSDictionary *dict = [NSDictionary dictionaryWithContentsOfFile:kVCamConfigPlist];
+    return dict ? [dict mutableCopy] : [NSMutableDictionary dictionary];
+}
+
+static void VCamSaveDict(NSDictionary *dict) {
+    NSFileManager *fm = [NSFileManager defaultManager];
+    [fm createDirectoryAtPath:kVCamConfigDir withIntermediateDirectories:YES attributes:@{NSFilePosixPermissions: @0777} error:nil];
+    [dict writeToFile:kVCamConfigPlist atomically:YES];
+    [fm setAttributes:@{NSFilePosixPermissions: @0666} ofItemAtPath:kVCamConfigPlist error:nil];
+}
+
 void VCamPostPreferencesChanged(void) {
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
         VCamPreferencesChangedNotification, NULL, NULL, true);
 }
 
 void VCamSetReplacementPath(NSString *path) {
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSMutableDictionary *dict = VCamLoadDict();
     if (path.length) {
-        [defaults setObject:path forKey:VCamReplacementPathKey];
+        dict[VCamReplacementPathKey] = path;
     } else {
-        [defaults removeObjectForKey:VCamReplacementPathKey];
+        [dict removeObjectForKey:VCamReplacementPathKey];
     }
-    [defaults synchronize];
+    VCamSaveDict(dict);
     VCamPostPreferencesChanged();
 }
 
 NSString *VCamReplacementPath(void) {
-    return [[NSUserDefaults standardUserDefaults] stringForKey:VCamReplacementPathKey];
+    return VCamLoadDict()[VCamReplacementPathKey];
 }
 
 BOOL VCamIsEnabled(void) {
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    return [defaults objectForKey:VCamEnabledKey] ? [defaults boolForKey:VCamEnabledKey] : YES;
+    NSNumber *val = VCamLoadDict()[VCamEnabledKey];
+    return val != nil ? [val boolValue] : YES;
 }
 
 void VCamSetEnabled(BOOL enabled) {
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    [defaults setBool:enabled forKey:VCamEnabledKey];
-    [defaults synchronize];
+    NSMutableDictionary *dict = VCamLoadDict();
+    dict[VCamEnabledKey] = @(enabled);
+    VCamSaveDict(dict);
     VCamPostPreferencesChanged();
 }
+
