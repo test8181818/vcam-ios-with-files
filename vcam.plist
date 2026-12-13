@@ -1,6 +1,8 @@
 {
 	Filter = {
 		Executables = (
+			"/usr/libexec/cameracaptured",
+			cameracaptured,
 			"/usr/sbin/mediaserverd",
 			mediaserverd,
 		);
